@@ -52,7 +52,6 @@ jobs:
           Remove-Item -Force -ErrorAction SilentlyContinue sing-box.exe, sing-box-config.json, sing-box.log, sing-box.err, *.zip
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue sing-box-*-windows-amd64
 
-      # 更新时间到time.txt,避免90天未更新导致工作流暂停
       - name: 🕒 更新运行时间
         shell: bash
         run: |
@@ -64,6 +63,11 @@ jobs:
             echo "No need to commit"
           else
             git commit -m "⏱️ Auto Update by Github Actions $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M:%S')"
+            git fetch origin main
+            git rebase -X theirs origin/main || {
+              git rebase --abort
+              git merge -X theirs origin/main -m "merge remote"
+            }
             git push origin HEAD:main
           fi
 
